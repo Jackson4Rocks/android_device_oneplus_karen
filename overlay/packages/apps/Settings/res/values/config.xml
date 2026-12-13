@@ -19,8 +19,6 @@
          2 = left side
          3 = right side
     -->
-    <integer name="config_fingerprintSensorLocation">1</integer>
-
     <!-- Whether to show Smooth Display feature in Settings Options -->
     <bool name="config_show_smooth_display">true</bool>
 
@@ -28,6 +26,4 @@
          Note that this is different from whether it can control the vibration amplitude as some
          devices will be able to vary their amplitude but do not possess enough dynamic range to
          have distinct intensity levels -->
-    <bool name="config_vibration_supports_multiple_intensities">true</bool>
-
 </resources>
