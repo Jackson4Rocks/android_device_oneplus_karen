@@ -17,5 +17,9 @@ cc_binary {
     name: "alert-slider_daemon",
     srcs: ["alert-slider_daemon.cpp"],
     init_rc: ["alert-slider_daemon.rc"],
+    shared_libs: [
+        "libbase",
+        "liblog",
+    ],
     system_ext_specific: true,
 }

@@ -1,0 +1,29 @@
+# karen-specific init (MT6893 platform init lives in mt6893-common)
+
+on init
+    setprop sys.usb.ffs.aio_compat 1
+    setprop persist.vendor.vilte_support 0
+
+on property:persist.sys.dt2w=0
+    write /proc/touchpanel/double_tap_enable 0
+
+on property:persist.sys.dt2w=1
+    write /proc/touchpanel/double_tap_enable 1
+
+on property:persist.vib_strength=0
+    write /sys/class/leds/vibrator/gain 0x16
+
+on property:persist.vib_strength=1
+    write /sys/class/leds/vibrator/gain 0x40
+
+on property:persist.vib_strength=2
+    write /sys/class/leds/vibrator/gain 0x80
+
+service init-oneplusparts /vendor/bin/init.oneplusparts.sh
+    class main
+    user root
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start init-oneplusparts

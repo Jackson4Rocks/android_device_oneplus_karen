@@ -15,15 +15,8 @@
 //
 
 init_rc_file {
-    name: "init.mt6893.rc",
-    src: "etc/init.mt6893.rc",
-    vendor: true,
-    filename_from_src: true,
-}
-
-init_rc_file {
-    name: "init.oneplusparts.rc",
-    src: "etc/init.oneplusparts.rc",
+    name: "init.karen.rc",
+    src: "etc/init.karen.rc",
     vendor: true,
     sub_dir: "init/hw",
     filename_from_src: true,

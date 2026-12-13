@@ -16,183 +16,84 @@
 
 DEVICE_PATH := device/oneplus/karen
 
-# Installs gsi keys into ramdisk, to boot a developer GSI with verified boot.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
+# Inherit from oplus mt6893-common (provides the vast majority of HAL
+# packages, permissions, audio/media configs, rootdir modules and the
+# mt6893-common vendor makefile; do not duplicate them here)
+$(call inherit-product, device/oplus/mt6893-common/common.mk)
+
+# Device shipped with Android 12 (API 31); stock dump confirms
+# ro.product.first_api_level=31
+PRODUCT_SHIPPING_API_LEVEL := 31
+
+# karen is an A/B device with dynamic partitions (stock is virtual A/B,
+# but the 4.19 kernel in kernel/oplus/mt6893 has no dm-snapshot, so use
+# regular A/B OTA)
+AB_OTA_UPDATER := true
 
 # Setup dalvik vm configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
-# APEX
-TARGET_FLATTEN_APEX := true
-
-# VNDK
-PRODUCT_EXTRA_VNDK_VERSIONS := 33 34 35 36
-PRODUCT_SHIPPING_API_LEVEL := 33
-
-# Call proprietary blob setup
-$(call inherit-product-if-exists, vendor/oneplus/karen/karen-vendor.mk)
-$(call inherit-product-if-exists, vendor/mediatek/ims/mtk-ims.mk)
-
-# OneplusParts
-$(call inherit-product-if-exists, packages/apps/OneplusParts/parts.mk)
-
-# Dynamic Partition
-PRODUCT_USE_DYNAMIC_PARTITIONS := true
-PRODUCT_BUILD_SUPER_PARTITION := false
-
-# Alert slider
+# Alert slider (system_ext daemon; policy from mt6893-common)
 PRODUCT_PACKAGES += \
     alert-slider_daemon
 
-# Boot animation
-TARGET_SCREEN_HEIGHT := 2400
-TARGET_SCREEN_WIDTH := 1080
-
-# Audio
-PRODUCT_PACKAGES += \
-    audio.a2dp.default
-	
-# CameraGo	
+# CameraGo (presigned Google Camera Go; stock camera HAL is in vendor)
 PRODUCT_PACKAGES += \
     CameraGo
 
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/permissions/privapp-permissions-camera-go.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-camera-go.xml
 
-# Carrier Config Overlays
-PRODUCT_PACKAGES += \
-    CarrierConfigOverlay
-
-# Dex
-PRODUCT_DEXPREOPT_SPEED_APPS += \
-    Settings \
-    SystemUI
-
-# DT2W
+# DT2W bridge app (persist.sys.dt2w -> touchpanel node, see rootdir)
 PRODUCT_PACKAGES += \
     DT2W-Service-karen
 
-# fastbootd
-PRODUCT_PACKAGES += \
-    fastbootd
-
-PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/vendor_overlay/etc/fstab.mt6893:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6893
-
-# Fingerprint
-PRODUCT_PACKAGES += \
-    android.hardware.biometrics.fingerprint@2.3-service.karen \
-	vendor.oplus.hardware.biometrics.fingerprint@2.1
-
-PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/android.hardware.fingerprint.xml
-
-# Freeform Multiwindow
-PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.freeform_window_management.xml
-
-# HIDL
-PRODUCT_PACKAGES += \
-    libhidltransport \
-    libhardware \
-    libhwbinder
-
-# ImsInit hack
+# ImsInit hack (toggle Enhanced 4G LTE on boot for MTK IMS)
 PRODUCT_PACKAGES += \
     ImsInit
 
-# Init
+# karen-specific init (dt2w, vibrator gain)
 PRODUCT_PACKAGES += \
-    init.mt6893.rc \
-    init.oneplusparts.rc \
+    init.karen.rc \
     init.oneplusparts.sh
 
-# NFC
-PRODUCT_PACKAGES += \
-    com.android.nfc_extras \
-    com.gsma.services.nfc  \
-    NfcNci \
-    SecureElement \
-    Tag
-
+# karen fstab for the boot ramdisk (first-stage mount); recovery uses
+# TARGET_RECOVERY_FSTAB (see BoardConfig.mk)
 PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/nfc/libnfc-nxp.conf:$(TARGET_COPY_OUT_SYSTEM)/etc/libnfc-nxp.conf
+    $(DEVICE_PATH)/rootdir/etc/fstab.mt6893:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6893
 
-# Pocket Mode
-PRODUCT_PACKAGES += \
-    PocketMode
-
-PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/configs/permissions/privapp-permissions-pocketmode.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-pocketmode.xml
-
-# Screen density
-PRODUCT_AAPT_CONFIG := normal
-PRODUCT_AAPT_PREF_CONFIG := xxxhdpi
-
-# Input
+# Headset keylayout (not provided by mt6893-common vendor)
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/keylayout/mt63xx-accdet_Headset.kl:$(TARGET_COPY_OUT_SYSTEM)/usr/keylayout/mt63xx-accdet_Headset.kl
 
-# Lights
+# Touchscreen gestures (AIDL, vendor.lineage.touch)
 PRODUCT_PACKAGES += \
-    android.hardware.light@2.0-service.karen \
-    android.hardware.sensors@2.0-service.multihal
+    vendor.lineage.touch-service.karen
 
-# Overlays
+# VNDK snapshot libs needed by blob fixups (see extract-files.sh)
+PRODUCT_PACKAGES += \
+    libutils_v32
+
+# Lights: stock AIDL service (android.hardware.lights-service.mediatek)
+# is pulled in as a blob via vendor/oneplus/karen (see
+# proprietary-files.txt); there is no source-built HIDL light HAL.
+
+# Overlays (static, karen-specific)
 DEVICE_PACKAGE_OVERLAYS += \
     $(DEVICE_PATH)/overlay \
     $(DEVICE_PATH)/overlay-aosp
 
-# MTK IMS Overlays
+# MTK IMS overlays (Telephony app)
 PRODUCT_PACKAGES += \
-    mtk-ims \
     mtk-ims-telephony
 
-# Permissions
-PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/configs/permissions/privapp-permissions-mediatek.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-mediatek.xml
-
-# RcsService
-PRODUCT_PACKAGES += \
-    com.android.ims.rcsmanager \
-    RcsService \
-    PresencePolling
+# System properties (karen-specific; the rest comes from
+# mt6893-common configs/props)
+-include $(DEVICE_PATH)/system_prop.mk
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(DEVICE_PATH)
 
-# System prop
--include $(DEVICE_PATH)/system_prop.mk
-PRODUCT_COMPATIBLE_PROPERTY_OVERRIDE := true
-
-# Touch
-PRODUCT_PACKAGES += \
-    vendor.lineage.touch@1.0-service.karen
-
-# Vendor overlay
-PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,$(DEVICE_PATH)/vendor_overlay/,$(TARGET_COPY_OUT_PRODUCT)/vendor_overlay/33/)
-
-# Symbols
-PRODUCT_PACKAGES += \
-    libshim_vtservice
-
-PRODUCT_PACKAGES += \
-    ImsServiceBase
-
-# Udfps
-PRODUCT_PACKAGES += \
-    UdfpsResources
-
-# ViperFX
-PRODUCT_PACKAGES += \
-    ViperFX
-
-# Wi-Fi
-PRODUCT_PACKAGES += \
-    TetheringConfigOverlay \
-    WifiOverlay
-
-# Inherit from mt6893-common
-$(call inherit-product, device/oplus/mt6893-common/common.mk)
+# Inherit from karen vendor blobs (generated by ./extract-files.sh)
+$(call inherit-product-if-exists, vendor/oneplus/karen/karen-vendor.mk)

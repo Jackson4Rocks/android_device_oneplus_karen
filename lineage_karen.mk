@@ -28,20 +28,18 @@ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 PRODUCT_NAME := lineage_karen
 PRODUCT_DEVICE := karen
 PRODUCT_BRAND := OnePlus
-PRODUCT_MODEL := CPH2399
+PRODUCT_MODEL := CPH2401
 PRODUCT_MANUFACTURER := OnePlus
 
-# Gapps
-TARGET_GAPPS_ARCH := arm64
 TARGET_BOOT_ANIMATION_RES := 1080
-TARGET_SUPPORTS_QUICK_TAP := true
-
 PRODUCT_GMS_CLIENTID_BASE := android-oneplus
 
-# Build info
+# Build info (stock Android 13 build from the CPH2401 dump;
+# libinit overrides these per-variant at runtime, see libinit/)
+BUILD_FINGERPRINT := OnePlus/CPH2401/OP557AL1:13/TP1A.220905.001/S.ef7649_3761f:user/release-keys
 PRODUCT_BUILD_PROP_OVERRIDES += \
     PRODUCT_DEVICE=OP557AL1 \
-    PRODUCT_NAME=CPH2399EEA \
-    PRIVATE_BUILD_DESC="CPH2399EEA-user 16 BP1A.250404.001 1234567890 release-keys"
-
-BUILD_FINGERPRINT := OnePlus/CPH2399EEA/OP557AL1:16/BP1A.250404.001/1234567890:user/release-keys
+    PRODUCT_NAME=CPH2401 \
+    BuildDesc="sys_mssi_64_cn_armv82-user 13 TP1A.220905.001 1678873363230 release-keys"
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.build.fingerprint=$(BUILD_FINGERPRINT)

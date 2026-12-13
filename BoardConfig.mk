@@ -16,145 +16,57 @@
 
 DEVICE_PATH := device/oneplus/karen
 
-# Architecture
-TARGET_ARCH := arm64
-TARGET_ARCH_VARIANT := armv8-2a-dotprod
-TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_ABI2 :=
-TARGET_CPU_VARIANT := cortex-a78
-
-TARGET_2ND_ARCH := arm
-TARGET_2ND_ARCH_VARIANT := armv8-a
-TARGET_2ND_CPU_ABI := armeabi-v7a
-TARGET_2ND_CPU_ABI2 := armeabi
-TARGET_2ND_CPU_VARIANT := cortex-a55
-
-# Bootloader
-TARGET_BOOTLOADER_BOARD_NAME := k6893v1_64
-TARGET_NO_BOOTLOADER := true
-
-# Platform
-TARGET_BOARD_PLATFORM := mt6893
-
-# Boot partition has recovery.
-TARGET_NO_RECOVERY := true
-BOARD_USES_RECOVERY_AS_BOOT := true
+# Inherit from oplus mt6893-common
+include device/oplus/mt6893-common/BoardConfigCommon.mk
 
 # Assertation
 TARGET_OTA_ASSERT_DEVICE := karen,OP557AL1
 
-# Kernel
-BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2
+# Bootloader
+TARGET_BOOTLOADER_BOARD_NAME := k6893v1_64
+
+# Boot partition has recovery (A/B device without a recovery partition,
+# as in stock; see vendor fstab in the stock dump which has no
+# /recovery entry)
+TARGET_NO_RECOVERY := true
+BOARD_USES_RECOVERY_AS_BOOT := true
+
+# CPU (Dimensity 1300: 1xA78 + 3xA78 + 4xA55)
+TARGET_CPU_VARIANT := cortex-a78
+TARGET_2ND_CPU_VARIANT := cortex-a55
+
+# Kernel (4.19, from kernel/oplus/mt6893; see lineage.dependencies)
+TARGET_KERNEL_CONFIG := mt6893_defconfig
 BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
-BOARD_KERNEL_BASE := 0x40078000
-BOARD_KERNEL_OFFSET := 0x00008000
-BOARD_KERNEL_PAGESIZE := 2048
-BOARD_RAMDISK_OFFSET := 0x11088000
-BOARD_KERNEL_TAGS_OFFSET := 0x07c08000
-BOARD_KERNEL_SECOND_OFFSET := 0x00e88000
-BOARD_DTB_OFFSET := 0x07c08000
 
-BOARD_KERNEL_SEPARATED_DTBO := false
-BOARD_BOOT_HEADER_VERSION := 2
-
-BOARD_KERNEL_IMAGE_NAME := Image.gz
-BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
-TARGET_KERNEL_CONFIG := k6893v1_64_defconfig
+# Use the host (LineageOS 23.2) default kernel clang instead of the
+# clang-r522817 pinned by mt6893-common (that prebuilt no longer exists
+# in the Android 16 tree).
+TARGET_KERNEL_CLANG_VERSION :=
 TARGET_KERNEL_CLANG_COMPILE := true
-TARGET_KERNEL_SOURCE := kernel/oneplus/karen
 
-BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
-BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET)
-BOARD_MKBOOTIMG_ARGS += --base $(BOARD_KERNEL_BASE)
-BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE)
-
-# Android Verified Boot (AVB)
-BOARD_AVB_ENABLE := true
-BOARD_AVB_VBMETA_SYSTEM := system product system_ext
-BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
-BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 1
-BOARD_AVB_VBMETA_VENDOR := vendor odm
-BOARD_AVB_VBMETA_VENDOR_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
-BOARD_AVB_VBMETA_VENDOR_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
-BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 2
-
-# Build system
-BUILD_BROKEN_DUP_RULES := true
-BUILD_BROKEN_DUP_SYSPROP := true
-BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
-RELAX_USES_LIBRARY_CHECK := true
-
-# Clang version for forward compatibility
-TARGET_KERNEL_CLANG_VERSION := r547379
-
-# Enable APEX updates
-TARGET_FLATTEN_APEX := true
-
-# Metadata
-BOARD_USES_METADATA_PARTITION := true
-BOARD_ROOT_EXTRA_FOLDERS += metadata
-
-# Partitions
-BOARD_FLASH_BLOCK_SIZE := 131072
+# Partitions (karen-specific sizes; boot.img in stock is 64 MiB,
+# super/main sizes from lpdump of stock firmware)
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
-BOARD_DTBOIMG_PARTITION_SIZE := 8388608
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 115888586752
-BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
-BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-TARGET_COPY_OUT_VENDOR := vendor
-TARGET_COPY_OUT_PRODUCT := product
-TARGET_USERIMAGES_USE_EXT4 := true
-TARGET_USERIMAGES_USE_F2FS := true
-TARGET_USES_MKE2FS := true
-
-# Partitions (Dynamic) from lpdump
 BOARD_SUPER_PARTITION_SIZE := 12348030976
-BOARD_SUPER_PARTITION_GROUPS := main
 BOARD_MAIN_SIZE := 12345933824
 BOARD_MAIN_PARTITION_LIST := vendor system system_ext product odm
-BOARD_BUILD_SYSTEM_ROOT_IMAGE := false
 
-# Filesystem
-TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
+# Prebuilt DTBO (from stock CPH2401 firmware dump; 10 entries)
+BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
+
+# Recovery (karen fstab: see rootdir/etc/fstab.mt6893)
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.mt6893
 
 # Init
 TARGET_INIT_VENDOR_LIB := //$(DEVICE_PATH):init_oneplus_karen
 TARGET_RECOVERY_DEVICE_MODULES := init_oneplus_karen
 
-# Network Routing
-TARGET_IGNORES_FTP_PPTP_CONNTRACK_FAILURE := true
-
-# Power
-TARGET_TAP_TO_WAKE_NODE := /proc/touchpanel/double_tap_enable
-
-# Recovery
-BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/vendor_overlay/etc/fstab.mt6893
-TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
-TARGET_RECOVERY_UI_BLANK_UNBLANK_ON_INIT := true
-
-# Releasetools
-TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)/releasetools
-
-# Treble
-BOARD_VNDK_VERSION := current
-
-# Sepolicy
-TARGET_USES_PREBUILT_VENDOR_SEPOLICY := true
-TARGET_HAS_FUSEBLK_SEPOLICY_ON_VENDOR := true
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS := $(DEVICE_PATH)/sepolicy/private
-SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS := $(DEVICE_PATH)/sepolicy/public
+# Sepolicy (in addition to mt6893-common/sepolicy_vndr from BoardConfigCommon)
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
-SELINUX_IGNORE_NEVERALLOWS := true
 
-# UDFPS
-TARGET_SURFACEFLINGER_UDFPS_LIB := //$(DEVICE_PATH):libudfps_extension.karen
-
-# inherit from the proprietary version
-include vendor/oplus/mt6893-common/BoardConfigVendor.mk
+# inherit from the proprietary version (optional at parse time so
+# `breakfast karen` works before blobs are extracted; the vendor
+# tree must be generated with ./extract-files.sh before building)
+-include vendor/oneplus/karen/BoardConfigVendor.mk
