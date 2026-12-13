@@ -24,6 +24,18 @@ if [ ! -f "${HELPER}" ]; then
 fi
 source "${HELPER}"
 
+function blob_fixup() {
+    case "${1}" in
+        odm/bin/hw/vendor.oplus.hardware.cammidasservice@1.0-service)
+            "${PATCHELF}" --replace-needed libutils.so libutils_v32.so "${2}"
+            "${PATCHELF}" --replace-needed libhidlbase.so libhidlbase_v32.so "${2}"
+            ;;
+        odm/lib*/libmtkcam_stdutils.so)
+            "${PATCHELF}" --replace-needed libutils.so libutils_v32.so "${2}"
+            ;;
+    esac
+}
+
 # Default to sanitizing the vendor folder before extraction
 CLEAN_VENDOR=true
 
