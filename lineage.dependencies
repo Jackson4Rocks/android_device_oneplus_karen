@@ -1,0 +1,32 @@
+[
+    {
+        "repository": "mt6893-development/android_device_oplus_mt6893-common",
+        "target_path": "device/oplus/mt6893-common",
+        "branch": "lineage-22.2",
+        "remote": "github"
+    },
+    {
+        "repository": "mt6893-development/android_kernel_oplus_mt6893",
+        "target_path": "kernel/oplus/mt6893",
+        "branch": "lineage-23.2",
+        "remote": "github"
+    },
+    {
+        "repository": "mt6893-development/proprietary_vendor_oplus_mt6893-common",
+        "target_path": "vendor/oplus/mt6893-common",
+        "branch": "lineage-22.2",
+        "remote": "github"
+    },
+    {
+        "repository": "LineageOS/android_hardware_mediatek",
+        "target_path": "hardware/mediatek",
+        "branch": "lineage-23.2",
+        "remote": "github"
+    },
+    {
+        "repository": "LineageOS/android_device_mediatek_sepolicy_vndr",
+        "target_path": "device/mediatek/sepolicy_vndr",
+        "branch": "lineage-23.2",
+        "remote": "github"
+    }
+]

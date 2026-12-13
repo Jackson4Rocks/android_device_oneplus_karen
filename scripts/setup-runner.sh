@@ -51,7 +51,7 @@ sudo apt-get install -y -qq \
     git-core gnupg flex bison build-essential zip curl zlib1g-dev \
     libc6-dev-i386 libncurses5 lib32ncurses5-dev x11proto-core-dev \
     libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc \
-    unzip fontconfig openjdk-21-jdk-headless python3 python3-pip \
+    unzip fontconfig openjdk-17-jdk-headless python3 python3-pip \
     rsync schedtool libssl-dev lzop pngcrush libxml2 libxml2-utils \
     liblz4-tool libprotoc-dev protobuf-compiler brotli android-sdk-libsparse-utils \
     jq 2>&1 | tail -10
